@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import {
@@ -134,12 +134,55 @@ const stories = [
 
 /* ─── Component ─── */
 
+interface HoaxNotification {
+  id: string;
+  postId: number;
+  username: string;
+  hoaxType: string;
+  confidence: number;
+}
+
 export default function FeedPage() {
   const [guardActive, setGuardActive] = useState(false);
   const [showGuardPanel, setShowGuardPanel] = useState(false);
   const [expandedPost, setExpandedPost] = useState<number | null>(null);
   const [likedPosts, setLikedPosts] = useState<Set<number>>(new Set());
   const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<number>>(new Set());
+  const [notifications, setNotifications] = useState<HoaxNotification[]>([]);
+  const prevGuardRef = useRef(false);
+
+  // Push notifications when HoaxGuard is activated
+  useEffect(() => {
+    if (guardActive && !prevGuardRef.current) {
+      const hoaxPosts = posts.filter((p) => p.isHoax);
+      hoaxPosts.forEach((post, index) => {
+        setTimeout(() => {
+          setNotifications((prev) => [
+            ...prev,
+            {
+              id: `notif-${post.id}-${Date.now()}`,
+              postId: post.id,
+              username: post.username,
+              hoaxType: post.hoaxType || "Hoaks",
+              confidence: post.hoaxConfidence || 90,
+            },
+          ]);
+        }, index * 800); // stagger each notification by 800ms
+      });
+
+      // Auto-dismiss each notification after 4 seconds
+      hoaxPosts.forEach((_, index) => {
+        setTimeout(() => {
+          setNotifications((prev) => prev.slice(1));
+        }, (index + 1) * 800 + 4000);
+      });
+    }
+    prevGuardRef.current = guardActive;
+  }, [guardActive]);
+
+  const dismissNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
 
   const toggleLike = (id: number) => {
     setLikedPosts((prev) => {
@@ -418,17 +461,54 @@ export default function FeedPage() {
         </div>
       </div>
 
+      {/* ── Push Notifications ── */}
+      <div className="fixed top-14 left-4 right-4 z-[60] flex flex-col items-center gap-2 pointer-events-none">
+        <AnimatePresence>
+          {notifications.map((notif) => (
+            <motion.div
+              key={notif.id}
+              initial={{ y: -80, opacity: 0, scale: 0.8 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: -80, opacity: 0, scale: 0.8 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className="w-full max-w-sm pointer-events-auto"
+            >
+              <div className="bg-white dark:bg-[#1e1e3a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#2a2a4a] p-3 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-500 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-red-500 dark:text-red-400">Hoaks Terdeteksi!</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-semibold">{notif.confidence}%</span>
+                  </div>
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">
+                    <span className="font-semibold">@{notif.username}</span> — {notif.hoaxType}
+                  </p>
+                </div>
+                <button
+                  onClick={() => dismissNotification(notif.id)}
+                  className="p-1 shrink-0 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2a2a4a] transition-colors"
+                >
+                  <X className="w-3.5 h-3.5 text-gray-400" />
+                </button>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+
       {/* ── Floating HoaxGuard Bubble & Panel ── */}
-      <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
-        {/* Guard Panel */}
+      <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
+        {/* Guard Panel - appears above the bubble */}
         <AnimatePresence>
           {showGuardPanel && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.8, y: -10 }}
+              initial={{ opacity: 0, scale: 0.8, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, y: -10 }}
+              exit={{ opacity: 0, scale: 0.8, y: 10 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="w-64 bg-white dark:bg-[#141428] rounded-2xl shadow-elevated border border-gray-200 dark:border-[#2a2a4a] overflow-hidden"
+              className="w-64 bg-white dark:bg-[#141428] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#2a2a4a] overflow-hidden"
             >
               {/* Panel header */}
               <div className="p-3 border-b border-gray-100 dark:border-[#2a2a4a]">
@@ -508,7 +588,7 @@ export default function FeedPage() {
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
           onClick={() => setShowGuardPanel(!showGuardPanel)}
-          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
+          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 relative ${
             guardActive
               ? "ig-gradient shadow-purple-500/40"
               : "bg-white dark:bg-[#141428] border-2 border-gray-200 dark:border-[#2a2a4a] shadow-lg"
