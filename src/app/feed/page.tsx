@@ -22,6 +22,7 @@ import {
   Info,
   AlertTriangle,
   ExternalLink,
+  Share2,
 } from "lucide-react";
 
 /* ─── Types ─── */
@@ -200,6 +201,33 @@ export default function FeedPage() {
   const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<number>>(new Set());
   const [notifications, setNotifications] = useState<HoaxNotification[]>([]);
   const [selectedHoax, setSelectedHoax] = useState<PostData | null>(null);
+
+  const shareToWhatsApp = (post: PostData) => {
+    const siteUrl = typeof window !== "undefined" ? window.location.origin : "";
+    const imageUrl = `${siteUrl}${post.image}`;
+    const text = [
+      `🛡️ *HoaxShield AI - Peringatan Hoaks*`,
+      ``,
+      `⚠️ *${post.hoaxType || "Hoaks Terdeteksi"}*`,
+      `Akun: @${post.username}`,
+      `Tingkat Kepercayaan: ${post.hoaxConfidence}%`,
+      ``,
+      `📝 *Isi Postingan:*`,
+      `${post.caption}`,
+      ``,
+      `❌ *Mengapa ini hoaks?*`,
+      `${post.hoaxReason || "-"}`,
+      ``,
+      `✅ *Informasi yang Benar:*`,
+      `${post.correctInfo || "-"}`,
+      ``,
+      `📸 Foto: ${imageUrl}`,
+      ``,
+      `— Dibagikan dari HoaxShield AI`,
+    ].join("\n");
+    const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, "_blank");
+  };
 
   const onHoaxVisible = useCallback((post: PostData) => {
     const notifId = `notif-${post.id}-${Date.now()}`;
@@ -408,9 +436,15 @@ export default function FeedPage() {
                         <button className="p-0.5">
                           <MessageCircle className="w-6 h-6 text-gray-900 dark:text-gray-100" />
                         </button>
-                        <button className="p-0.5">
-                          <Send className="w-5 h-5 text-gray-900 dark:text-gray-100" />
-                        </button>
+                        {showWarning ? (
+                          <motion.button whileTap={{ scale: 0.9 }} onClick={() => shareToWhatsApp(post)} className="p-0.5" title="Bagikan ke WhatsApp">
+                            <Share2 className="w-5 h-5 text-[#25D366]" />
+                          </motion.button>
+                        ) : (
+                          <button className="p-0.5">
+                            <Send className="w-5 h-5 text-gray-900 dark:text-gray-100" />
+                          </button>
+                        )}
                       </div>
                       <motion.button whileTap={{ scale: 1.2 }} onClick={() => toggleBookmark(post.id)} className="p-0.5">
                         <Bookmark className={`w-6 h-6 transition-colors ${isBookmarked ? "text-gray-900 dark:text-gray-100 fill-current" : "text-gray-900 dark:text-gray-100"}`} />
@@ -635,6 +669,13 @@ export default function FeedPage() {
                     className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-[#2a2a4a] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#3a3a5a] transition-colors"
                   >
                     Tutup
+                  </button>
+                  <button
+                    onClick={() => shareToWhatsApp(selectedHoax)}
+                    className="flex-1 py-2.5 rounded-xl bg-[#25D366] text-xs font-semibold text-white hover:bg-[#1da851] transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    Bagikan
                   </button>
                   <button
                     onClick={() => setSelectedHoax(null)}
