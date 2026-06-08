@@ -16,8 +16,10 @@ import {
   CheckCircle,
   Eye,
   EyeOff,
+  Instagram,
+  Bell,
+  MessageSquare,
 } from "lucide-react";
-import Navbar from "@/components/sections/Navbar";
 
 /* ─── Types ─── */
 
@@ -162,18 +164,63 @@ export default function FeedPage() {
 
   return (
     <main className="min-h-screen bg-white dark:bg-[#0a0a1a]">
-      <Navbar detectorOn={guardActive} />
-      <div className="pt-12 pb-20">
+      <div className="pb-20">
         {/* Instagram Top Bar */}
-        <div className="sticky top-12 z-40 bg-white dark:bg-[#0a0a1a] border-b border-gray-200 dark:border-[#2a2a4a]">
+        <div className="sticky top-0 z-40 bg-white dark:bg-[#0a0a1a] border-b border-gray-200 dark:border-[#2a2a4a]">
           <div className="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between">
-            <h1 className="text-xl font-bold ig-gradient-text">HoaxFeed</h1>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-gray-400 dark:text-gray-500">Simulasi</span>
-              <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            <div className="flex items-center gap-2">
+              <Instagram className="w-6 h-6 text-gray-900 dark:text-gray-100" />
+              <span className="text-xl font-bold text-gray-900 dark:text-gray-100" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>Instagram</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <button className="p-1 relative">
+                <Bell className="w-6 h-6 text-gray-900 dark:text-gray-100" />
+                {guardActive && hoaxCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {hoaxCount}
+                  </span>
+                )}
+              </button>
+              <button className="p-1">
+                <MessageSquare className="w-6 h-6 text-gray-900 dark:text-gray-100" />
+              </button>
             </div>
           </div>
         </div>
+
+        {/* Hoax Notification Banner */}
+        <AnimatePresence>
+          {guardActive && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="overflow-hidden"
+            >
+              <div className="max-w-lg mx-auto px-4 py-2">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center shrink-0">
+                    <ShieldAlert className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-red-700 dark:text-red-400">
+                      {hoaxCount} Hoaks Terdeteksi!
+                    </p>
+                    <p className="text-[10px] text-red-600/70 dark:text-red-400/60">
+                      HoaxGuard menemukan {hoaxCount} postingan hoaks dari {posts.length} postingan di feed kamu
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                      <span className="text-xs font-black text-red-600 dark:text-red-400">{hoaxCount}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="max-w-lg mx-auto">
           {/* Stories Row */}
@@ -372,7 +419,7 @@ export default function FeedPage() {
       </div>
 
       {/* ── Floating HoaxGuard Bubble & Panel ── */}
-      <div className="fixed top-16 right-4 z-50 flex flex-col items-end gap-2">
+      <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
         {/* Guard Panel */}
         <AnimatePresence>
           {showGuardPanel && (
@@ -487,7 +534,7 @@ export default function FeedPage() {
       {/* Guard active banner */}
       <AnimatePresence>
         {guardActive && (
-          <motion.div initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -40, opacity: 0 }} className="fixed top-12 left-0 right-0 z-30">
+          <motion.div initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -40, opacity: 0 }} className="fixed top-0 left-0 right-0 z-30">
             <div className="mx-4 mt-1">
               <div className="max-w-lg mx-auto bg-[#1877f2]/90 dark:bg-[#1877f2]/80 backdrop-blur-sm rounded-xl px-3 py-2 flex items-center gap-2 shadow-lg">
                 <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}>

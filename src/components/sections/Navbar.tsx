@@ -64,7 +64,7 @@ export default function Navbar({ detectorOn }: { detectorOn?: boolean }) {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
-  if (pathname === "/login") return null;
+  if (pathname === "/login" || pathname === "/feed") return null;
 
   useEffect(() => {
     if (!mountRef.current) {
