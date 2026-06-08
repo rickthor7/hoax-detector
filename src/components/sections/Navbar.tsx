@@ -38,6 +38,7 @@ const pageTitles: Record<string, string> = {
   "/blockchain": "Blockchain",
   "/pindai": "Pindai Konten",
   "/feed": "HoaxFeed",
+  "/profile": "Akun",
   "/login": "Masuk",
 };
 
@@ -238,10 +239,14 @@ export default function Navbar({ detectorOn }: { detectorOn?: boolean }) {
 
               <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-[#2a2a4a]">
                 {isAuthenticated ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-3 px-2 py-2">
-                      <div className="w-8 h-8 rounded-full ig-gradient flex items-center justify-center shrink-0">
-                        <span className="text-xs font-bold text-white">
+                  <div className="space-y-1.5">
+                    <Link
+                      href="/profile"
+                      onClick={closeDrawer}
+                      className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-gray-50 dark:hover:bg-[#1e1e3a] transition-colors"
+                    >
+                      <div className="w-9 h-9 rounded-xl ig-gradient flex items-center justify-center shrink-0">
+                        <span className="text-sm font-bold text-white">
                           {user?.name?.charAt(0)?.toUpperCase() || "U"}
                         </span>
                       </div>
@@ -253,7 +258,8 @@ export default function Navbar({ detectorOn }: { detectorOn?: boolean }) {
                           {user?.email || ""}
                         </p>
                       </div>
-                    </div>
+                      <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 shrink-0" />
+                    </Link>
                     <button
                       onClick={() => {
                         logout();

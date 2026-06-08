@@ -7,7 +7,6 @@ import {
   Home,
   LayoutDashboard,
   ScanLine,
-  Bell,
   User,
   Newspaper,
 } from "lucide-react";
@@ -36,12 +35,7 @@ export default function BottomNav() {
   };
 
   const handleProfileClick = () => {
-    if (isAuthenticated) {
-      logout();
-      router.push("/login");
-    } else {
-      router.push("/login");
-    }
+    router.push("/profile");
   };
 
   return (
@@ -83,34 +77,43 @@ export default function BottomNav() {
 
           // Profile tab
           if (tab.isProfile) {
+            const isActive = pathname === "/profile";
             return (
               <button
                 key="profile-tab"
                 onClick={handleProfileClick}
                 className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 relative"
               >
-                {isAuthenticated ? (
-                  <>
-                    <div className="w-6 h-6 rounded-full ig-gradient flex items-center justify-center">
-                      <span className="text-[9px] font-bold text-white">
-                        {user?.name?.charAt(0)?.toUpperCase() || "U"}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500">
-                      Akun
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <User
-                      className="w-5 h-5 text-gray-400 dark:text-gray-500"
-                      strokeWidth={1.5}
-                    />
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500">
-                      Masuk
-                    </span>
-                  </>
+                {isActive && (
+                  <motion.div
+                    layoutId="bottomNavIndicator"
+                    className="absolute -top-[1px] left-1/2 -translate-x-1/2 w-8 h-0.5 bg-[#1877f2] rounded-full"
+                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                  />
                 )}
+                {isAuthenticated ? (
+                  <div className={`w-6 h-6 rounded-full ig-gradient flex items-center justify-center transition-all ${isActive ? "scale-110" : ""}`}>
+                    <span className="text-[9px] font-bold text-white">
+                      {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                    </span>
+                  </div>
+                ) : (
+                  <User
+                    className={`w-5 h-5 transition-colors duration-200 ${
+                      isActive
+                        ? "text-[#1877f2] dark:text-blue-400"
+                        : "text-gray-400 dark:text-gray-500"
+                    }`}
+                    strokeWidth={isActive ? 2.5 : 1.5}
+                  />
+                )}
+                <span className={`text-[10px] transition-colors duration-200 ${
+                  isActive
+                    ? "text-[#1877f2] dark:text-blue-400 font-semibold"
+                    : "text-gray-400 dark:text-gray-500"
+                }`}>
+                  Akun
+                </span>
               </button>
             );
           }
