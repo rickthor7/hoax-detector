@@ -19,6 +19,9 @@ import {
   Instagram,
   Bell,
   MessageSquare,
+  Info,
+  AlertTriangle,
+  ExternalLink,
 } from "lucide-react";
 
 /* ─── Types ─── */
@@ -37,6 +40,7 @@ interface PostData {
   hoaxReason?: string;
   hoaxConfidence?: number;
   hoaxType?: string;
+  correctInfo?: string;
   verified?: boolean;
 }
 
@@ -50,6 +54,7 @@ const posts: PostData[] = [
     likes: "12.489", comments: "3.201", time: "2 jam",
     isHoax: true, hoaxReason: "Tidak ada program bantuan resmi senilai Rp 50 juta. Link mengarah ke phishing. Pola urgency & ajakan share massal adalah ciri khas hoaks.",
     hoaxConfidence: 97, hoaxType: "Penipuan",
+    correctInfo: "Pemerintah tidak memiliki program bantuan senilai Rp 50 juta per keluarga. Informasi bantuan resmi hanya tersedia di website pemerintah (.go.id). Jangan klik link mencurigakan.",
   },
   {
     id: 2, username: "dewi_traveler", avatar: "DT", avatarColor: "bg-pink-500",
@@ -65,6 +70,7 @@ const posts: PostData[] = [
     likes: "8.932", comments: "2.456", time: "3 jam",
     isHoax: true, hoaxReason: "Klaim menyembuhkan semua penyakit dalam 1 hari mustahil secara medis. Tidak ada persetujuan BPOM. Akun bukan sumber resmi Kemenkes.",
     hoaxConfidence: 99, hoaxType: "Misinformasi Kesehatan",
+    correctInfo: "Tidak ada obat yang bisa menyembuhkan semua penyakit dalam 1 hari. Informasi kesehatan resmi hanya dari Kemenkes (kemenkes.go.id) dan BPOM. Selalu konsultasi ke dokter.",
   },
   {
     id: 4, username: "healthy_life_id", avatar: "HL", avatarColor: "bg-green-500",
@@ -73,6 +79,7 @@ const posts: PostData[] = [
     likes: "5.621", comments: "1.089", time: "5 jam",
     isHoax: true, hoaxReason: "Tidak ada suplemen herbal yang terbukti secara ilmiah menggantikan vaksin. Klaim ini berbahaya dan menyesatkan. Produk belum terdaftar BPOM.",
     hoaxConfidence: 95, hoaxType: "Misinformasi Kesehatan",
+    correctInfo: "Vaksin telah terbukti aman dan efektif melalui uji klinis. Tidak ada suplemen herbal yang bisa menggantikan vaksin. Pastikan vaksinasi tetap dilakukan sesuai jadwal.",
   },
   {
     id: 5, username: "politik_observers", avatar: "PO", avatarColor: "bg-yellow-600",
@@ -81,6 +88,7 @@ const posts: PostData[] = [
     likes: "15.321", comments: "4.887", time: "1 jam",
     isHoax: true, hoaxReason: "Tidak ada bukti terverifikasi dari KPU atau Bawaslu tentang 10 juta suara palsu. Klaim tanpa sumber kredibel.",
     hoaxConfidence: 92, hoaxType: "Disinformasi Politik",
+    correctInfo: "KPU dan Bawaslu tidak menemukan adanya 10 juta suara palsu. Hasil pemilu resmi hanya bisa dilihat di website KPU (kpu.go.id). Jangan menyebarkan klaim tanpa bukti.",
   },
   {
     id: 6, username: "resep_nenek", avatar: "RN", avatarColor: "bg-amber-600",
@@ -103,6 +111,7 @@ const posts: PostData[] = [
     likes: "22.781", comments: "6.543", time: "30 menit",
     isHoax: true, hoaxReason: "Tidak mungkin AI memprediksi nomor togel (bersifat acak). Ini modus penipuan baru memanfaatkan tren AI. Aplikasi mengandung malware.",
     hoaxConfidence: 99, hoaxType: "Penipuan Digital",
+    correctInfo: "Nomor togel bersifat acak dan tidak bisa diprediksi oleh siapapun termasuk AI. Aplikasi yang mengklaim bisa prediksi togel adalah penipuan. Hindari download aplikasi dari sumber tidak jelas.",
   },
   {
     id: 9, username: "kopihitam.id", avatar: "KH", avatarColor: "bg-stone-600",
@@ -118,6 +127,7 @@ const posts: PostData[] = [
     likes: "18.234", comments: "7.891", time: "45 menit",
     isHoax: true, hoaxReason: "Tidak ada kebijakan pemotongan gaji PNS 50%. Akun bukan akun resmi pemerintah. Tidak ada pengumuman dari BKN atau KemenPANRB.",
     hoaxConfidence: 94, hoaxType: "Disinformasi Pemerintah",
+    correctInfo: "Tidak ada kebijakan pemotongan gaji PNS sebesar 50%. Informasi resmi tentang kepegawaian hanya dari BKN (bkn.go.id) dan KemenPANRB. Cek selalu kebenaran informasi melalui kanal resmi.",
   },
 ];
 
@@ -189,6 +199,7 @@ export default function FeedPage() {
   const [likedPosts, setLikedPosts] = useState<Set<number>>(new Set());
   const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<number>>(new Set());
   const [notifications, setNotifications] = useState<HoaxNotification[]>([]);
+  const [selectedHoax, setSelectedHoax] = useState<PostData | null>(null);
 
   const onHoaxVisible = useCallback((post: PostData) => {
     const notifId = `notif-${post.id}-${Date.now()}`;
@@ -326,12 +337,6 @@ export default function FeedPage() {
 
               const article = (
                 <article className="relative">
-                  {showWarning && (
-                    <div className="absolute inset-0 z-20 pointer-events-none">
-                      <div className="absolute inset-0 bg-red-500/5 dark:bg-red-500/10" />
-                    </div>
-                  )}
-
                   {/* Post Header */}
                   <div className="flex items-center justify-between px-4 py-2.5">
                     <div className="flex items-center gap-2.5">
@@ -371,21 +376,13 @@ export default function FeedPage() {
                   <div className="relative aspect-[3/4] bg-gray-100 dark:bg-[#1e1e3a] overflow-hidden">
                     <Image src={post.image} alt="Post" fill className="object-cover" priority={post.id <= 3} />
 
-                    {/* Hoax warning overlay */}
+                    {/* Hoax badge - small indicator */}
                     {showWarning && (
-                      <div className="absolute top-3 left-3 right-3 z-10">
-                        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="bg-red-500/95 backdrop-blur-sm rounded-xl p-3 shadow-lg">
-                          <div className="flex items-center gap-2 mb-1">
-                            <ShieldAlert className="w-5 h-5 text-white" />
-                            <span className="text-sm font-bold text-white">{post.hoaxType || "Hoaks Terdeteksi!"}</span>
-                          </div>
-                          <p className="text-[11px] text-red-100 leading-relaxed">{post.hoaxReason}</p>
-                          <div className="mt-2 flex items-center gap-2">
-                            <div className="flex-1 h-1.5 bg-red-300/40 rounded-full overflow-hidden">
-                              <motion.div initial={{ width: 0 }} animate={{ width: `${post.hoaxConfidence}%` }} transition={{ duration: 1, delay: 0.3 }} className="h-full bg-white rounded-full" />
-                            </div>
-                            <span className="text-[10px] font-bold text-white">{post.hoaxConfidence}%</span>
-                          </div>
+                      <div className="absolute top-3 left-3 z-10">
+                        <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} className="bg-red-500/90 backdrop-blur-sm rounded-full px-2.5 py-1 flex items-center gap-1.5 shadow-lg cursor-pointer" onClick={() => setSelectedHoax(post)}>
+                          <ShieldAlert className="w-3.5 h-3.5 text-white" />
+                          <span className="text-[11px] font-bold text-white">{post.hoaxType}</span>
+                          <span className="text-[10px] font-bold text-white/80">{post.hoaxConfidence}%</span>
                         </motion.div>
                       </div>
                     )}
@@ -463,10 +460,10 @@ export default function FeedPage() {
                     {guardActive && (
                       <div className="mt-2 flex items-center gap-1.5">
                         {post.isHoax ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-surface border border-red-custom">
+                          <button onClick={() => setSelectedHoax(post)} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-surface border border-red-custom hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer">
                             <ShieldAlert className="w-3 h-3 text-red-custom" />
                             <span className="text-[10px] font-semibold text-red-custom">Hoaks {post.hoaxConfidence}%</span>
-                          </span>
+                          </button>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-surface border border-green-custom">
                             <ShieldCheck className="w-3 h-3 text-green-custom" />
@@ -511,7 +508,16 @@ export default function FeedPage() {
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
               className="w-full max-w-sm pointer-events-auto"
             >
-              <div className="bg-white dark:bg-[#1e1e3a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#2a2a4a] p-3 flex items-center gap-3">
+              <div
+                className="bg-white dark:bg-[#1e1e3a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#2a2a4a] p-3 flex items-center gap-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-[#2a2a4a] transition-colors active:scale-[0.98]"
+                onClick={() => {
+                  const hoaxPost = posts.find((p) => p.id === notif.postId);
+                  if (hoaxPost) {
+                    setSelectedHoax(hoaxPost);
+                    dismissNotification(notif.id);
+                  }
+                }}
+              >
                 <div className="w-10 h-10 rounded-xl bg-red-500 flex items-center justify-center shrink-0">
                   <ShieldAlert className="w-5 h-5 text-white" />
                 </div>
@@ -523,18 +529,126 @@ export default function FeedPage() {
                   <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">
                     <span className="font-semibold">@{notif.username}</span> — {notif.hoaxType}
                   </p>
+                  <p className="text-[9px] text-[#1877f2] dark:text-blue-400 mt-0.5 font-medium">Tap untuk detail</p>
                 </div>
-                <button
-                  onClick={() => dismissNotification(notif.id)}
-                  className="p-1 shrink-0 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2a2a4a] transition-colors"
-                >
-                  <X className="w-3.5 h-3.5 text-gray-400" />
-                </button>
+                <div className="p-1 shrink-0">
+                  <Info className="w-3.5 h-3.5 text-[#1877f2] dark:text-blue-400" />
+                </div>
               </div>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
+
+      {/* ── Hoax Detail Popup ── */}
+      <AnimatePresence>
+        {selectedHoax && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm"
+              onClick={() => setSelectedHoax(null)}
+            />
+            {/* Popup */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85, y: 50 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 50 }}
+              transition={{ type: "spring", stiffness: 400, damping: 30 }}
+              className="fixed inset-x-4 top-1/2 -translate-y-1/2 z-[80] max-w-md mx-auto"
+            >
+              <div className="bg-white dark:bg-[#1e1e3a] rounded-3xl shadow-2xl border border-gray-200 dark:border-[#2a2a4a] overflow-hidden">
+                {/* Header */}
+                <div className="bg-red-500 px-5 py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                        <ShieldAlert className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">Hoaks Terdeteksi!</h3>
+                        <p className="text-[11px] text-red-100">{selectedHoax.hoaxType}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => setSelectedHoax(null)} className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 transition-colors">
+                      <X className="w-4 h-4 text-white" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Confidence bar */}
+                <div className="px-5 pt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">Tingkat Kepercayaan</span>
+                    <span className="text-sm font-black text-red-500">{selectedHoax.hoaxConfidence}%</span>
+                  </div>
+                  <div className="h-2 bg-gray-100 dark:bg-[#2a2a4a] rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${selectedHoax.hoaxConfidence}%` }}
+                      transition={{ duration: 0.8, delay: 0.2 }}
+                      className="h-full bg-red-500 rounded-full"
+                    />
+                  </div>
+                </div>
+
+                {/* Source */}
+                <div className="px-5 pt-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className={`w-6 h-6 rounded-full ${selectedHoax.avatarColor} flex items-center justify-center`}>
+                      <span className="text-[8px] font-bold text-white">{selectedHoax.avatar}</span>
+                    </div>
+                    <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">@{selectedHoax.username}</span>
+                  </div>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">{selectedHoax.caption}</p>
+                </div>
+
+                {/* Why hoax */}
+                <div className="px-5 pt-4">
+                  <div className="bg-red-50 dark:bg-red-900/15 border border-red-200 dark:border-red-800/30 rounded-2xl p-3.5">
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertTriangle className="w-4 h-4 text-red-500" />
+                      <span className="text-xs font-bold text-red-700 dark:text-red-400">Mengapa ini hoaks?</span>
+                    </div>
+                    <p className="text-[11px] text-red-600/80 dark:text-red-300/70 leading-relaxed">{selectedHoax.hoaxReason}</p>
+                  </div>
+                </div>
+
+                {/* Correct info */}
+                <div className="px-5 pt-3 pb-5">
+                  <div className="bg-green-50 dark:bg-green-900/15 border border-green-200 dark:border-green-800/30 rounded-2xl p-3.5">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      <span className="text-xs font-bold text-green-700 dark:text-green-400">Informasi yang Benar</span>
+                    </div>
+                    <p className="text-[11px] text-green-600/80 dark:text-green-300/70 leading-relaxed">{selectedHoax.correctInfo}</p>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="px-5 pb-4 flex gap-2">
+                  <button
+                    onClick={() => setSelectedHoax(null)}
+                    className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-[#2a2a4a] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#3a3a5a] transition-colors"
+                  >
+                    Tutup
+                  </button>
+                  <button
+                    onClick={() => setSelectedHoax(null)}
+                    className="flex-1 py-2.5 rounded-xl bg-[#1877f2] text-xs font-semibold text-white hover:bg-[#1565c0] transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Laporkan
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* ── Floating HoaxGuard Bubble & Panel ── */}
       <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
