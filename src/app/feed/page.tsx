@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import {
@@ -142,6 +142,46 @@ interface HoaxNotification {
   confidence: number;
 }
 
+/* ─── Intersection Observer wrapper for hoax posts ─── */
+function HoaxPostObserver({
+  post,
+  guardActive,
+  onVisible,
+  children,
+}: {
+  post: PostData;
+  guardActive: boolean;
+  onVisible: (post: PostData) => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const notifiedRef = useRef(false);
+
+  useEffect(() => {
+    notifiedRef.current = false;
+
+    if (!guardActive || !post.isHoax) return;
+
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !notifiedRef.current) {
+          notifiedRef.current = true;
+          onVisible(post);
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [guardActive, post, onVisible]);
+
+  return <div ref={ref}>{children}</div>;
+}
+
 export default function FeedPage() {
   const [guardActive, setGuardActive] = useState(false);
   const [showGuardPanel, setShowGuardPanel] = useState(false);
@@ -149,36 +189,24 @@ export default function FeedPage() {
   const [likedPosts, setLikedPosts] = useState<Set<number>>(new Set());
   const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<number>>(new Set());
   const [notifications, setNotifications] = useState<HoaxNotification[]>([]);
-  const prevGuardRef = useRef(false);
 
-  // Push notifications when HoaxGuard is activated
-  useEffect(() => {
-    if (guardActive && !prevGuardRef.current) {
-      const hoaxPosts = posts.filter((p) => p.isHoax);
-      hoaxPosts.forEach((post, index) => {
-        setTimeout(() => {
-          setNotifications((prev) => [
-            ...prev,
-            {
-              id: `notif-${post.id}-${Date.now()}`,
-              postId: post.id,
-              username: post.username,
-              hoaxType: post.hoaxType || "Hoaks",
-              confidence: post.hoaxConfidence || 90,
-            },
-          ]);
-        }, index * 800); // stagger each notification by 800ms
-      });
-
-      // Auto-dismiss each notification after 4 seconds
-      hoaxPosts.forEach((_, index) => {
-        setTimeout(() => {
-          setNotifications((prev) => prev.slice(1));
-        }, (index + 1) * 800 + 4000);
-      });
-    }
-    prevGuardRef.current = guardActive;
-  }, [guardActive]);
+  const onHoaxVisible = useCallback((post: PostData) => {
+    const notifId = `notif-${post.id}-${Date.now()}`;
+    setNotifications((prev) => [
+      ...prev,
+      {
+        id: notifId,
+        postId: post.id,
+        username: post.username,
+        hoaxType: post.hoaxType || "Hoaks",
+        confidence: post.hoaxConfidence || 90,
+      },
+    ]);
+    // Auto-dismiss after 4 seconds
+    setTimeout(() => {
+      setNotifications((prev) => prev.filter((n) => n.id !== notifId));
+    }, 4000);
+  }, []);
 
   const dismissNotification = (id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
@@ -296,8 +324,8 @@ export default function FeedPage() {
               const showWarning = guardActive && post.isHoax;
               const isExpanded = expandedPost === post.id;
 
-              return (
-                <article key={post.id} className="relative">
+              const article = (
+                <article className="relative">
                   {showWarning && (
                     <div className="absolute inset-0 z-20 pointer-events-none">
                       <div className="absolute inset-0 bg-red-500/5 dark:bg-red-500/10" />
@@ -450,6 +478,16 @@ export default function FeedPage() {
                   </div>
                 </article>
               );
+
+              // Wrap hoax posts with intersection observer for notification
+              if (post.isHoax) {
+                return (
+                  <HoaxPostObserver key={post.id} post={post} guardActive={guardActive} onVisible={onHoaxVisible}>
+                    {article}
+                  </HoaxPostObserver>
+                );
+              }
+              return article;
             })}
           </div>
 
