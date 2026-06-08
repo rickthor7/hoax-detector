@@ -1,192 +1,286 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Shield,
-  Brain,
-  Bell,
-  Search,
-  FileText,
-  Share2,
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Home,
+  Activity,
+  Search as SearchIcon,
+  BookOpen,
   AlertTriangle,
-  GitBranch,
+  MapPin,
+  Lock,
   ChevronRight,
-  Eye,
+  LogOut,
+  User,
+  ScanLine,
+  Newspaper,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/lib/auth-store";
 
-const navItems = [
-  { id: "hero", label: "Beranda" },
-  { id: "features", label: "Fitur" },
-  { id: "dashboard", label: "Dashboard" },
-  { id: "detection", label: "Deteksi" },
-  { id: "early-warning", label: "Early Warning" },
-  { id: "spread-tracker", label: "Lacak Hoax" },
-  { id: "blog", label: "Database" },
-  { id: "blockchain", label: "Blockchain" },
+const pageTitles: Record<string, string> = {
+  "/": "HoaxShield",
+  "/detector": "Detector",
+  "/dashboard": "Dashboard",
+  "/cek-berita": "Cek Berita",
+  "/early-warning": "Early Warning",
+  "/lacak-hoax": "Lacak Hoax",
+  "/database": "Database Hoaks",
+  "/blockchain": "Blockchain",
+  "/pindai": "Pindai Konten",
+  "/feed": "HoaxFeed",
+  "/login": "Masuk",
+};
+
+const drawerItems = [
+  { href: "/", label: "Beranda", icon: Home },
+  { href: "/pindai", label: "Pindai Konten", icon: ScanLine },
+  { href: "/feed", label: "HoaxFeed", icon: Newspaper },
+  { href: "/dashboard", label: "Dashboard", icon: Activity },
+  { href: "/detector", label: "Detector", icon: Shield },
+  { href: "/early-warning", label: "Early Warning", icon: AlertTriangle },
+  { href: "/database", label: "Database Hoaks", icon: BookOpen },
+  { href: "/blockchain", label: "Blockchain", icon: Lock },
 ];
 
-export default function Navbar() {
+export default function Navbar({ detectorOn }: { detectorOn?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+  const mountRef = useRef(false);
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+
+  if (pathname === "/login") return null;
+
+  useEffect(() => {
+    if (!mountRef.current) {
+      mountRef.current = true;
+      requestAnimationFrame(() => setMounted(true));
+    }
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-
-      const sections = navItems.map((item) => ({
-        id: item.id,
-        el: document.getElementById(item.id),
-      }));
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = sections[i].el;
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 200) {
-            setActiveSection(sections[i].id);
-            break;
-          }
-        }
-      }
+      setScrolled(window.scrollY > 10);
     };
-
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-      setMobileOpen(false);
+  const closeDrawer = () => setDrawerOpen(false);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
     }
-  };
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
+
+  const pageTitle = pageTitles[pathname] || "HoaxShield";
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-[oklch(0.1_0.02_260)]/90 backdrop-blur-xl border-b border-cyan-500/20"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <motion.div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => scrollTo("hero")}
-            whileHover={{ scale: 1.05 }}
-          >
-            <div className="relative">
-              <Shield className="w-8 h-8 text-cyan-400" />
-              <div className="absolute inset-0 bg-cyan-400/20 rounded-full blur-md" />
-            </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-              HoaxShield
-            </span>
-            <span className="text-xs text-cyan-400/60 font-mono">AI</span>
-          </motion.div>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollTo(item.id)}
-                className={`relative px-3 py-2 text-sm rounded-lg transition-all duration-300 ${
-                  activeSection === item.id
-                    ? "text-cyan-400"
-                    : "text-gray-400 hover:text-gray-200"
-                }`}
-              >
-                {activeSection === item.id && (
+    <>
+      <motion.header
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/90 dark:bg-[#0a0a1a]/90 backdrop-blur-xl border-b border-gray-200 dark:border-[#2a2a4a] shadow-sm"
+            : "bg-white dark:bg-[#0a0a1a] border-b border-gray-100 dark:border-[#1e1e3a]"
+        }`}
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-12">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <div className="w-7 h-7 rounded-lg ig-gradient flex items-center justify-center">
+                <Shield className="w-3.5 h-3.5 text-white" />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-base font-bold ig-gradient-text hidden sm:inline">
+                  HoaxShield
+                </span>
+                <span className="text-base font-bold text-gray-900 dark:text-gray-100 sm:hidden">
+                  {pageTitle}
+                </span>
+                {detectorOn && (
                   <motion.div
-                    layoutId="navbar-active"
-                    className="absolute inset-0 bg-cyan-400/10 rounded-lg border border-cyan-400/20"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-surface border border-blue-custom"
+                  >
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#1877f2] animate-pulse" />
+                    <span className="text-[10px] font-semibold text-blue-custom">
+                      Aktif
+                    </span>
+                  </motion.div>
                 )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            ))}
-          </div>
+              </div>
+            </Link>
 
-          {/* CTA + Mobile */}
-          <div className="flex items-center gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-semibold text-sm rounded-lg hover:shadow-lg hover:shadow-cyan-500/25 transition-shadow"
-            >
-              <Eye className="w-4 h-4" />
-              Mulai Deteksi
-            </motion.button>
+            <div className="flex items-center gap-1">
+              {mounted && (
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() =>
+                    setTheme(theme === "dark" ? "light" : "dark")
+                  }
+                  className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1e1e3a] transition-colors"
+                  aria-label="Toggle dark mode"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="w-4 h-4" />
+                  ) : (
+                    <Moon className="w-4 h-4" />
+                  )}
+                </motion.button>
+              )}
 
-            <button
-              className="md:hidden p-2 text-gray-400 hover:text-cyan-400 transition-colors"
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+              <button
+                className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-[#1e1e3a]"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open menu"
               >
-                {mobileOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
+                <Menu className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Side Drawer */}
       <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[oklch(0.1_0.02_260)]/95 backdrop-blur-xl border-b border-cyan-500/20"
-          >
-            <div className="px-4 py-3 space-y-1">
-              {navItems.map((item) => (
+        {drawerOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+              onClick={() => setDrawerOpen(false)}
+            />
+
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-white dark:bg-[#141428] shadow-elevated"
+            >
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-[#2a2a4a]">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg ig-gradient flex items-center justify-center">
+                    <Shield className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-lg font-bold ig-gradient-text">
+                    HoaxShield
+                  </span>
+                </div>
                 <button
-                  key={item.id}
-                  onClick={() => scrollTo(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors ${
-                    activeSection === item.id
-                      ? "text-cyan-400 bg-cyan-400/10"
-                      : "text-gray-400 hover:text-gray-200 hover:bg-white/5"
-                  }`}
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1e1e3a] transition-colors"
                 >
-                  {item.label}
-                  <ChevronRight className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
-              ))}
-            </div>
-          </motion.div>
+              </div>
+
+              <div className="p-3 space-y-0.5">
+                {drawerItems.map((item) => {
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href));
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeDrawer}
+                      className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all ${
+                        isActive
+                          ? "text-[#1877f2] bg-blue-surface font-semibold"
+                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1e1e3a]"
+                      }`}
+                    >
+                      <item.icon
+                        className={`w-5 h-5 ${
+                          isActive
+                            ? "text-[#1877f2]"
+                            : "text-gray-400 dark:text-gray-500"
+                        }`}
+                      />
+                      <span className="flex-1">{item.label}</span>
+                      {isActive && (
+                        <ChevronRight className="w-4 h-4 text-[#1877f2]" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-[#2a2a4a]">
+                {isAuthenticated ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-3 px-2 py-2">
+                      <div className="w-8 h-8 rounded-full ig-gradient flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-white">
+                          {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                          {user?.name || "Pengguna"}
+                        </p>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-500 truncate">
+                          {user?.email || ""}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        logout();
+                        closeDrawer();
+                        router.push("/login");
+                      }}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    >
+                      <LogOut className="w-5 h-5" />
+                      <span>Keluar</span>
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={closeDrawer}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[#1877f2] bg-blue-surface font-semibold justify-center"
+                  >
+                    <User className="w-5 h-5" />
+                    <span>Masuk</span>
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </>
   );
 }
