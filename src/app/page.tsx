@@ -81,115 +81,56 @@ export default function Home() {
       <Navbar detectorOn={detectorOn} />
       <div className="pt-12 pb-24 lg:pb-8">
 
-        {/* ===== HERO SECTION ===== */}
+        {/* ===== HERO SECTION (compact horizontal) ===== */}
         <section className="relative overflow-hidden">
-          {/* Animated background */}
-          <div className="absolute inset-0">
-            <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-br from-violet-600/90 via-purple-600/90 to-pink-600/90 dark:from-violet-800/95 dark:via-purple-800/95 dark:to-pink-800/95" />
-            <div className="absolute top-0 left-0 right-0 h-[500px] bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.3),transparent_50%)]" />
-            <div className="absolute top-0 left-0 right-0 h-[500px] bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.3),transparent_50%)]" />
-            {/* Floating decorative elements */}
-            <motion.div
-              animate={{ y: [-10, 10, -10], rotate: [0, 5, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-16 right-8 w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20"
-            />
-            <motion.div
-              animate={{ y: [10, -10, 10], rotate: [0, -5, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute top-32 left-6 w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm border border-white/20"
-            />
-            <motion.div
-              animate={{ y: [-8, 8, -8], x: [-3, 3, -3] }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-              className="absolute top-48 right-20 w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20"
-            />
-            <motion.div
-              animate={{ y: [5, -5, 5] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute bottom-40 left-16 w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20"
-            />
-          </div>
+          <div className="absolute inset-0 h-[160px] bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 dark:from-violet-800 dark:via-purple-800 dark:to-pink-800" />
+          <div className="absolute inset-0 h-[160px] bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.25),transparent_50%)]" />
 
-          <div className="relative z-10 px-4 pt-6 pb-28">
+          <div className="relative z-10 px-4 pt-4 pb-3">
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="max-w-2xl mx-auto text-center"
+              transition={{ duration: 0.5 }}
+              className="max-w-2xl mx-auto flex items-center gap-4"
             >
-              {/* Logo & Brand */}
+              {/* Logo */}
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
-                className="w-14 h-14 mx-auto rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-3 shadow-2xl border border-white/30"
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-xl border border-white/30"
               >
-                <Shield className="w-7 h-7 text-white" strokeWidth={2.5} />
+                <Shield className="w-6 h-6 text-white" strokeWidth={2.5} />
               </motion.div>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                className="text-xl sm:text-2xl font-extrabold text-white mb-1.5 tracking-tight"
-              >
-                {isAuthenticated ? `Halo, ${user?.name?.split(" ")[0]}! 👋` : "HoaxShield AI"}
-              </motion.h1>
+              {/* Text */}
+              <div className="flex-1 min-w-0">
+                <h1 className="text-lg font-extrabold text-white leading-tight">
+                  {isAuthenticated ? `Halo, ${user?.name?.split(" ")[0]}! 👋` : "HoaxShield AI"}
+                </h1>
+                <p className="text-xs text-white/75 font-medium mt-0.5">
+                  {isAuthenticated ? "Stop Hoax, Bukan Stop Berpikir" : "Deteksi hoaks dengan AI"}
+                </p>
+              </div>
 
-              <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35, duration: 0.5 }}
-                className="text-sm text-white/80 mb-4 font-medium"
-              >
-                {isAuthenticated
-                  ? "Stop Hoax, Bukan Stop Berpikir"
-                  : "Deteksi hoaks dengan AI"}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="flex items-center justify-center gap-2 mb-5"
-              >
-                {["AI-Powered", "Real-time", "NLP"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[10px] font-semibold text-white/90"
-                  >
-                    <Sparkles className="w-2.5 h-2.5 text-yellow-300" />
-                    {tag}
-                  </span>
-                ))}
-              </motion.div>
-
-              {/* CTA Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                className="flex items-center justify-center gap-2.5"
-              >
+              {/* CTA */}
+              <div className="flex items-center gap-2 shrink-0">
                 <Link href="/pindai">
                   <motion.button
                     whileTap={{ scale: 0.97 }}
-                    whileHover={{ scale: 1.03 }}
-                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white text-purple-700 font-bold text-xs shadow-xl shadow-black/20 hover:shadow-2xl transition-shadow"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-purple-700 font-bold text-xs shadow-lg"
                   >
-                    <ScanLine className="w-4 h-4" />
-                    Mulai Pindai
+                    <ScanLine className="w-3.5 h-3.5" />
+                    Pindai
                   </motion.button>
                 </Link>
                 {!isAuthenticated && (
                   <motion.button
                     whileTap={{ scale: 0.97 }}
-                    whileHover={{ scale: 1.03 }}
                     onClick={() => router.push("/login")}
-                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-xs hover:bg-white/25 transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white font-bold text-xs"
                   >
-                    <LogIn className="w-4 h-4" />
+                    <LogIn className="w-3.5 h-3.5" />
                     Masuk
                   </motion.button>
                 )}
@@ -197,21 +138,20 @@ export default function Home() {
                   <Link href="/feed">
                     <motion.button
                       whileTap={{ scale: 0.97 }}
-                      whileHover={{ scale: 1.03 }}
-                      className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-xs hover:bg-white/25 transition-colors"
+                      className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white font-bold text-xs"
                     >
-                      <Newspaper className="w-4 h-4" />
-                      Lihat Feed
+                      <Newspaper className="w-3.5 h-3.5" />
+                      Feed
                     </motion.button>
                   </Link>
                 )}
-              </motion.div>
+              </div>
             </motion.div>
           </div>
         </section>
 
-        {/* ===== STATS CARDS (overlapping hero) ===== */}
-        <section className="relative z-20 px-4 -mt-16">
+        {/* ===== STATS CARDS ===== */}
+        <section className="relative z-20 px-4 mt-3">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -222,15 +162,15 @@ export default function Home() {
               <motion.div
                 key={stat.label}
                 variants={itemVariants}
-                className="bg-white dark:bg-[#141428] rounded-2xl p-4 shadow-lg shadow-black/5 dark:shadow-black/20 border border-gray-100 dark:border-[#2a2a4a] text-center hover:shadow-xl transition-shadow"
+                className="bg-white dark:bg-[#141428] rounded-xl p-3 shadow-lg shadow-black/5 dark:shadow-black/20 border border-gray-100 dark:border-[#2a2a4a] text-center hover:shadow-xl transition-shadow"
               >
-                <div className={`w-10 h-10 mx-auto rounded-xl ${stat.bg} flex items-center justify-center mb-2.5`}>
-                  <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                <div className={`w-8 h-8 mx-auto rounded-lg ${stat.bg} flex items-center justify-center mb-1.5`}>
+                  <stat.icon className={`w-4 h-4 ${stat.color}`} />
                 </div>
-                <div className={`text-xl font-extrabold ${stat.color} mb-0.5`}>
+                <div className={`text-base font-extrabold ${stat.color}`}>
                   {stat.value}
                 </div>
-                <div className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
                   {stat.label}
                 </div>
               </motion.div>
@@ -336,27 +276,18 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ===== HOW IT WORKS ===== */}
-        <section className="mt-10">
+        {/* ===== HOW IT WORKS (horizontal 3-step) ===== */}
+        <section className="mt-8">
           <div className="max-w-2xl mx-auto px-4">
-            <div className="text-center mb-8">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800/30 text-purple-600 dark:text-purple-400 text-[11px] font-bold mb-3"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                CARA KERJA
-              </motion.div>
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-xl font-extrabold text-gray-900 dark:text-gray-100"
-              >
-                Bagaimana HoaxShield AI Bekerja?
-              </motion.h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800/30 flex items-center justify-center">
+                  <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                </div>
+                <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
+                  Cara Kerja
+                </h2>
+              </div>
             </div>
 
             <motion.div
@@ -364,36 +295,26 @@ export default function Home() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-50px" }}
-              className="space-y-4"
+              className="grid grid-cols-3 gap-2.5"
             >
-              {howItWorks.map((item, index) => (
+              {howItWorks.map((item) => (
                 <motion.div
                   key={item.step}
                   variants={itemVariants}
-                  className="relative flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-[#141428] border border-gray-100 dark:border-[#2a2a4a] shadow-sm hover:shadow-lg transition-shadow"
+                  className="p-3.5 rounded-xl bg-white dark:bg-[#141428] border border-gray-100 dark:border-[#2a2a4a] text-center"
                 >
-                  {/* Step number + line connector */}
-                  <div className="relative">
-                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg shrink-0`}>
-                      <item.icon className="w-6 h-6 text-white" />
-                    </div>
-                    {index < howItWorks.length - 1 && (
-                      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-gradient-to-b from-gray-200 to-transparent dark:from-[#2a2a4a]" />
-                    )}
+                  <div className={`w-10 h-10 mx-auto rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shadow-md mb-2.5`}>
+                    <item.icon className="w-5 h-5 text-white" />
                   </div>
-                  <div className="flex-1 pt-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                        Langkah {item.step}
-                      </span>
-                    </div>
-                    <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base mb-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                      {item.desc}
-                    </p>
+                  <div className="text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-0.5">
+                    Langkah {item.step}
                   </div>
+                  <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm mb-0.5">
+                    {item.title}
+                  </h3>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </motion.div>
               ))}
             </motion.div>
@@ -404,38 +325,33 @@ export default function Home() {
         <AnimatePresence>
           {!isAuthenticated && (
             <motion.section
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 30 }}
-              transition={{ delay: 0.5 }}
-              className="px-4 mt-10"
+              exit={{ opacity: 0, y: 20 }}
+              transition={{ delay: 0.3 }}
+              className="px-4 mt-6"
             >
               <div className="max-w-2xl mx-auto">
-                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-purple-600 to-pink-600 p-[1px]">
-                  <div className="rounded-3xl bg-white dark:bg-[#141428] p-6 sm:p-8">
-                    <div className="flex flex-col sm:flex-row items-center gap-5">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center shrink-0 shadow-xl shadow-purple-500/20">
-                        <Shield className="w-8 h-8 text-white" />
-                      </div>
-                      <div className="flex-1 text-center sm:text-left">
-                        <h3 className="text-lg font-extrabold text-gray-900 dark:text-gray-100 mb-1">
-                          Masuk untuk pengalaman lengkap
-                        </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          Aktifkan detector, simpan riwayat pindai, dan dapatkan notifikasi peringatan hoaks
-                        </p>
-                      </div>
-                      <motion.button
-                        whileTap={{ scale: 0.97 }}
-                        whileHover={{ scale: 1.03 }}
-                        onClick={() => router.push("/login")}
-                        className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-pink-600 text-white font-bold text-sm shadow-xl shadow-purple-500/25 shrink-0"
-                      >
-                        <LogIn className="w-4 h-4" />
-                        Masuk
-                      </motion.button>
-                    </div>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-[#141428] border border-gray-100 dark:border-[#2a2a4a] shadow-sm">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/20">
+                    <Shield className="w-5 h-5 text-white" />
                   </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                      Masuk untuk pengalaman lengkap
+                    </p>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      Aktifkan detector, simpan riwayat, & notifikasi hoaks
+                    </p>
+                  </div>
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => router.push("/login")}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 text-white font-bold text-xs shadow-lg shadow-purple-500/20 shrink-0"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    Masuk
+                  </motion.button>
                 </div>
               </div>
             </motion.section>
@@ -443,47 +359,40 @@ export default function Home() {
         </AnimatePresence>
 
         {/* ===== CTA BOTTOM ===== */}
-        <section className="px-4 mt-10 mb-4">
+        <section className="px-4 mt-8 mb-4">
           <div className="max-w-2xl mx-auto">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-purple-600 to-pink-600 dark:from-violet-800 dark:via-purple-800 dark:to-pink-800 p-6 sm:p-8 text-center">
-              {/* Decorative elements */}
-              <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
-              <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/5 translate-y-1/2 -translate-x-1/2" />
-
-              <div className="relative z-10">
-                <div className="flex items-center justify-center gap-2 mb-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-300" />
-                  <span className="text-sm font-semibold text-white/90">Gratis & Tanpa Iklan</span>
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 dark:from-violet-800 dark:via-purple-800 dark:to-pink-800 p-5 flex items-center gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                  <span className="text-[10px] font-semibold text-white/80">Gratis & Tanpa Iklan</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-2">
-                  Mulai Lindungi Dirimu Sekarang
+                <h3 className="text-sm font-extrabold text-white">
+                  Mulai Lindungi Dirimu
                 </h3>
-                <p className="text-sm text-white/70 mb-6 max-w-md mx-auto">
-                  Jangan biarkan hoaks mengendalikan opinion-mu. Pindai, verifikasi, dan bagikan kebenaran.
+                <p className="text-[11px] text-white/60 mt-0.5">
+                  Pindai, verifikasi, dan bagikan kebenaran.
                 </p>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <Link href="/pindai">
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
-                      whileHover={{ scale: 1.03 }}
-                      className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-white text-purple-700 font-bold text-sm shadow-xl shadow-black/10"
-                    >
-                      <ScanLine className="w-5 h-5" />
-                      Coba Pindai
-                      <ArrowRight className="w-4 h-4" />
-                    </motion.button>
-                  </Link>
-                  <Link href="/feed">
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
-                      whileHover={{ scale: 1.03 }}
-                      className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition-colors"
-                    >
-                      <Newspaper className="w-5 h-5" />
-                      Lihat Feed
-                    </motion.button>
-                  </Link>
-                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link href="/pindai">
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-purple-700 font-bold text-xs shadow-lg"
+                  >
+                    <ScanLine className="w-3.5 h-3.5" />
+                    Pindai
+                  </motion.button>
+                </Link>
+                <Link href="/feed">
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white font-bold text-xs"
+                  >
+                    <Newspaper className="w-3.5 h-3.5" />
+                    Feed
+                  </motion.button>
+                </Link>
               </div>
             </div>
           </div>

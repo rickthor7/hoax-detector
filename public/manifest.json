@@ -1,0 +1,17 @@
+{
+  "name": "HoaxShield AI",
+  "short_name": "HoaxShield",
+  "description": "Deteksi berita hoaks dengan AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1877f2",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

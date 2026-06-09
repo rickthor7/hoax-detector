@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import {
   Heart,
   MessageCircle,
@@ -26,6 +27,8 @@ import {
   Volume2,
   VolumeX,
   Loader2,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 /* ─── Types ─── */
@@ -207,6 +210,12 @@ export default function FeedPage() {
   const [ttsLoading, setTtsLoading] = useState(false);
   const [ttsPlaying, setTtsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { theme, setTheme } = useTheme();
+  const [themeMounted, setThemeMounted] = useState(false);
+
+  useEffect(() => {
+    setThemeMounted(true);
+  }, []);
 
   const shareToWhatsApp = (post: PostData) => {
     const siteUrl = typeof window !== "undefined" ? window.location.origin : "";
@@ -354,6 +363,20 @@ export default function FeedPage() {
               <span className="text-xl font-bold text-gray-900 dark:text-gray-100" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>Instagram</span>
             </div>
             <div className="flex items-center gap-4">
+              {themeMounted && (
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className="p-1"
+                  aria-label="Toggle dark mode"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="w-5 h-5 text-gray-100" />
+                  ) : (
+                    <Moon className="w-5 h-5 text-gray-900" />
+                  )}
+                </motion.button>
+              )}
               <button className="p-1 relative">
                 <Bell className="w-6 h-6 text-gray-900 dark:text-gray-100" />
                 {guardActive && hoaxCount > 0 && (
