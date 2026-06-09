@@ -111,7 +111,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="relative z-10 px-4 pt-8 pb-32">
+          <div className="relative z-10 px-4 pt-6 pb-28">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -123,43 +123,43 @@ export default function Home() {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
-                className="w-20 h-20 mx-auto rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-5 shadow-2xl border border-white/30"
+                className="w-14 h-14 mx-auto rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-3 shadow-2xl border border-white/30"
               >
-                <Shield className="w-10 h-10 text-white" strokeWidth={2.5} />
+                <Shield className="w-7 h-7 text-white" strokeWidth={2.5} />
               </motion.div>
 
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.5 }}
-                className="text-3xl sm:text-4xl font-extrabold text-white mb-3 tracking-tight"
+                className="text-xl sm:text-2xl font-extrabold text-white mb-1.5 tracking-tight"
               >
-                {isAuthenticated ? `Halo, ${user?.name?.split(" ")[0]}!` : "HoaxShield AI"}
+                {isAuthenticated ? `Halo, ${user?.name?.split(" ")[0]}! 👋` : "HoaxShield AI"}
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35, duration: 0.5 }}
-                className="text-base sm:text-lg text-white/85 mb-5 font-medium"
+                className="text-sm text-white/80 mb-4 font-medium"
               >
                 {isAuthenticated
                   ? "Stop Hoax, Bukan Stop Berpikir"
-                  : "Lindungi diri dari hoaks dengan kecerdasan buatan"}
+                  : "Deteksi hoaks dengan AI"}
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="flex flex-wrap items-center justify-center gap-2 mb-6"
+                className="flex items-center justify-center gap-2 mb-5"
               >
-                {["AI-Powered", "Real-time", "Deep Learning", "NLP"].map((tag, i) => (
+                {["AI-Powered", "Real-time", "NLP"].map((tag) => (
                   <span
                     key={tag}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-semibold text-white/90"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[10px] font-semibold text-white/90"
                   >
-                    <Sparkles className="w-3 h-3 text-yellow-300" />
+                    <Sparkles className="w-2.5 h-2.5 text-yellow-300" />
                     {tag}
                   </span>
                 ))}
@@ -170,15 +170,15 @@ export default function Home() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-3"
+                className="flex items-center justify-center gap-2.5"
               >
                 <Link href="/pindai">
                   <motion.button
                     whileTap={{ scale: 0.97 }}
                     whileHover={{ scale: 1.03 }}
-                    className="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-purple-700 font-bold text-sm shadow-xl shadow-black/20 hover:shadow-2xl transition-shadow"
+                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white text-purple-700 font-bold text-xs shadow-xl shadow-black/20 hover:shadow-2xl transition-shadow"
                   >
-                    <ScanLine className="w-5 h-5" />
+                    <ScanLine className="w-4 h-4" />
                     Mulai Pindai
                   </motion.button>
                 </Link>
@@ -187,9 +187,9 @@ export default function Home() {
                     whileTap={{ scale: 0.97 }}
                     whileHover={{ scale: 1.03 }}
                     onClick={() => router.push("/login")}
-                    className="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-sm hover:bg-white/25 transition-colors"
+                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-xs hover:bg-white/25 transition-colors"
                   >
-                    <LogIn className="w-5 h-5" />
+                    <LogIn className="w-4 h-4" />
                     Masuk
                   </motion.button>
                 )}
@@ -198,9 +198,9 @@ export default function Home() {
                     <motion.button
                       whileTap={{ scale: 0.97 }}
                       whileHover={{ scale: 1.03 }}
-                      className="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-sm hover:bg-white/25 transition-colors"
+                      className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/30 text-white font-bold text-xs hover:bg-white/25 transition-colors"
                     >
-                      <Newspaper className="w-5 h-5" />
+                      <Newspaper className="w-4 h-4" />
                       Lihat Feed
                     </motion.button>
                   </Link>
